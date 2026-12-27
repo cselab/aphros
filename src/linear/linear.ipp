@@ -62,21 +62,21 @@ struct SolverConjugate<M>::Imp {
     }
     sem.LoopBegin();
     if (sem("iter")) {
+      Scal dot_r_prev = 0;
+      Scal dot_p_lp = 0;
       for (auto c : m.Cells()) {
         const auto& e = fc_system[c];
-        Scal p = t.fcp[c] * e[0];
+        const Scal pc = t.fcp[c];
+        Scal p = pc * e[0];
         for (auto q : m.Nci(c)) {
           p += t.fcp[m.GetCell(c, q)] * e[1 + q.raw()];
         }
         t.fclp[c] = p;
+        dot_r_prev += sqr(t.fcr[c]);
+        dot_p_lp += pc * p;
       }
-
-      t.dot_r_prev = 0;
-      t.dot_p_lp = 0;
-      for (auto c : m.Cells()) {
-        t.dot_r_prev += sqr(t.fcr[c]);
-        t.dot_p_lp += t.fcp[c] * t.fclp[c];
-      }
+      t.dot_r_prev = dot_r_prev;
+      t.dot_p_lp = dot_p_lp;
       m.Reduce(&t.dot_r_prev, Reduction::sum);
       m.Reduce(&t.dot_p_lp, Reduction::sum);
     }
