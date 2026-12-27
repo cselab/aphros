@@ -5,11 +5,16 @@ install(TARGETS ${T} DESTINATION "${APHROS_PREFIX}/bin")
 target_link_libraries(${T} aphros)
 
 
-set(comms local)
+set(comms)
+if (USE_BACKEND_LOCAL)
+  list(APPEND comms local)
+endif()
 if (USE_BACKEND_CUBISM)
   list(APPEND comms cubismnc)
 endif()
-list(APPEND comms native)
+if (USE_BACKEND_NATIVE)
+  list(APPEND comms native)
+endif()
 
 foreach(comm ${comms})
   foreach(block 8 16 32)
